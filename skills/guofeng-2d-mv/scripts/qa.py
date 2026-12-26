@@ -22,8 +22,9 @@ def audit(path, plan=None, view=None, mute=False, board=None, roi=None):
         if v.average_rate is None:
             raise ValueError("No usable frame rate")
         rate = Fraction(v.average_rate)
-        v.thread_count = 2
-        w, h = v.width, v.height
+        codec = v.codec_context
+        codec.thread_count = 2
+        w, h = codec.width, codec.height
         total = v.frames
         if plan:
             if list((w, h)) != m["views"][view or next(iter(m["views"]))]:
@@ -114,7 +115,7 @@ def audit(path, plan=None, view=None, mute=False, board=None, roi=None):
             sha256=file_hash(path),
             size=[w, h],
             fps=str(rate),
-            codec=v.codec_context.name,
+            codec=codec.name,
             frames=count,
             seconds=duration,
             irregular_pts=pts,
@@ -149,16 +150,17 @@ def audit(path, plan=None, view=None, mute=False, board=None, roi=None):
                 peak = max(peak, float(np.max(np.abs(data))))
                 n += f.samples
                 energy += float((data * data).sum()) / len(f.layout.channels)
-            sec = n / track.rate
+            sample_rate = track.codec_context.sample_rate
+            sec = n / sample_rate
             if not n or peak < 1.0e-5:
                 err.append("silence")
             if peak >= 1:
                 notes.append("Audio sample overload")
-            if abs(sec - duration) > max(1 / float(rate), 1024 / track.rate) + 0.001:
+            if abs(sec - duration) > max(1 / float(rate), 1024 / sample_rate) + 0.001:
                 err.append("audio sync")
             r["audio"] = dict(
                 codec=track.codec_context.name,
-                rate=track.rate,
+                rate=sample_rate,
                 seconds=round(sec, 6),
                 peak=round(peak, 4),
                 rms_dbfs=round(float(10 * np.log10(max(energy / max(1, n), 1.0e-12))), 3),

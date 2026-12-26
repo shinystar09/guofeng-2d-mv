@@ -44,12 +44,13 @@ def build(recipe, output, replace=False):
             raise ValueError("Review page and local MP4s must share a directory")
         with av.open(str(f)) as clip:
             v = clip.streams.video[0]
-            v.thread_count = 2
+            codec = v.codec_context
+            codec.thread_count = 2
             fps = Fraction(v.average_rate)
             if fps.denominator != 1 or (data["fps"] and fps != data["fps"]):
                 raise ValueError("Use a single integer fps")
             fps = data["fps"] = int(fps)
-            width, height = v.width, v.height
+            width, height = codec.width, codec.height
             portrait = height > width
             n = v.frames
             if n < 2:

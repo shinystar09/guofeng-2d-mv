@@ -13,6 +13,8 @@ from film import encoder
 from layers import Rigidity, compile_arms, evaluate, skin
 from motion import Keys, Lens, arm_ik, inertia
 from plan import file_hash, load_plan, rebind
+from qa import audit
+from review import build
 from scipy.fft import dctn
 from stage import Stage
 
@@ -122,6 +124,57 @@ class TestWorkflow(unittest.TestCase):
                 rebind(f, d / "next.json", ["q"])
             with self.assertRaises(ValueError):
                 load_plan(f)
+
+    def test_audio_video_review(self):
+        # Round-trip a 200 ms calibration pulse through both the audit and the review page.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            video = d / "calibration.mp4"
+            pulse = np.zeros(9600, dtype=np.float32)
+            pulse[600:1000] = np.random.default_rng(9).normal(0, 0.1, 400)
+            soundfile.write(d / "pulse.wav", pulse, 48000)
+            frames = np.empty((12, 54, 96, 3), dtype=np.uint8)
+            frames[:] = np.arange(40, 220, 15, dtype=np.uint8)[:, None, None, None]
+            args = [
+                encoder(),
+                "-loglevel",
+                "error",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgb24",
+                "-s",
+                "96x54",
+                "-r",
+                "60",
+                "-i",
+                "pipe:0",
+                "-i",
+                str(d / "pulse.wav"),
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                str(video),
+            ]
+            subprocess.run(args, input=frames.tobytes(), check=True)
+            result = audit(video)
+            self.assertEqual(result["errors"], [])
+            self.assertEqual(result["size"], [96, 54])
+            self.assertEqual(result["frames"], 12)
+            self.assertEqual(result["audio"]["rate"], 48000)
+            self.assertGreater(result["audio"]["peak"], 0)
+            self.assertIn("unexpected audio", audit(video, mute=True)["errors"])
+            spec = d / "review.json"
+            spec.write_text(
+                json.dumps(dict(title="QA", versions=[dict(name="test", file=video.name)])),
+                encoding="utf8",
+            )
+            html = d / "review.html"
+            build(spec, html)
+            self.assertIn(video.name, html.read_text(encoding="utf8"))
 
     def test_runtime(self):
         self.assertTrue(av.__version__ and soundfile.__version__ and callable(dctn))
