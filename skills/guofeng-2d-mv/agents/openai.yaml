@@ -1,0 +1,4 @@
+interface:
+  display_name: "国风 2D 动画 MV · 人物表演版"
+  short_description: "用国风原画做角色关节表演、动效卡点、横竖屏合成和逐帧审片"
+  default_prompt: "使用 $guofeng-2d-mv 把我的国风原画做成动画 MV，先用固定机位验证人物动作，再做音画合成。"

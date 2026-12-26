@@ -1,0 +1,62 @@
+{
+  "fps": 60,
+  "views": {
+    "wide": [1280,720],
+    "long": [720,1560],
+    "draft": [640,360],
+    "full": [1920,1080]
+  },
+  "assets": {
+    "moon": {
+      "path": "river.png",
+      "source": "燕回 · 月下江峡 / ImageGen"
+    },
+    "actor": {
+      "path": "swallow.png",
+      "alpha": true,
+      "source": "燕回 · 透明角色 / ImageGen"
+    },
+    "gesture": {
+      "path": "rig.json",
+      "source": "燕回 · 肩肘手腕与衣带关键帧"
+    }
+  },
+  "shots": [
+    {
+      "id": "over-river",
+      "rig": "gesture",
+      "shutter": 0.36,
+      "action": "收腕、沉肩、并指挥出，衣带与发尾随后追上"
+    }
+  ],
+  "marks": [
+    {
+      "frame": 0,
+      "action": "起势"
+    },
+    {
+      "frame": 55,
+      "action": "收腕"
+    },
+    {
+      "frame": 73,
+      "action": "沉肩"
+    },
+    {
+      "frame": 87,
+      "action": "出手"
+    },
+    {
+      "frame": 96,
+      "action": "伸臂"
+    },
+    {
+      "frame": 163,
+      "action": "滑行"
+    },
+    {
+      "frame": 260,
+      "action": "回落"
+    }
+  ]
+}
